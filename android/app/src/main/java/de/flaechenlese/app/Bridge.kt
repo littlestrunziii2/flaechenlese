@@ -95,6 +95,15 @@ class Bridge(private val a: MainActivity) {
         }
     }
 
+    /** Text aus der Zwischenablage (die WebView selbst darf sie nicht lesen). */
+    @JavascriptInterface
+    fun paste(): String {
+        return try {
+            val clip = a.getSystemService(ClipboardManager::class.java)?.primaryClip
+            if (clip == null || clip.itemCount == 0) "" else clip.getItemAt(0).coerceToText(a)?.toString() ?: ""
+        } catch (e: Exception) { "" }
+    }
+
     @JavascriptInterface
     fun print() {
         a.runOnUiThread { a.printPage() }

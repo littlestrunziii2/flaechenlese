@@ -878,7 +878,7 @@ function settingsView(){
     ${isStandalone() ? '<div class="small" style="color:var(--primary)">✓ Flächenlese läuft als installierte App.</div>' : `${deferredInstall ? `<button class="btn" style="width:100%;border-radius:12px;margin-bottom:10px" data-a="install">${ic('download')} Jetzt installieren</button>` : ''}<div class="small muted" style="line-height:1.6"><b>Android (Chrome):</b> Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.<br><b>iPhone (Safari):</b> Teilen-Symbol → „Zum Home-Bildschirm“.<br>${isIOS() ? '<b style="color:var(--error)">Wichtig am iPhone:</b> Safari und die Home-Bildschirm-App haben getrennte Speicher. Nutze nur noch die App vom Home-Bildschirm.' : 'Danach startet Flächenlese wie eine normale App, auch offline.'}</div>`}
     <div class="small muted" style="margin-top:10px">Dauerhafter Speicher: ${storagePersisted === true ? '<span style="color:var(--primary)">aktiv ✓</span>' : storagePersisted === false ? 'nicht bestätigt (nach der Installation meist aktiv)' : 'unbekannt'}</div></div>`}
   ${themeCard()}
-  <div class="center small muted" style="padding:8px 0 16px">Flächenlese Web · Version 1.28</div></div>`;
+  <div class="center small muted" style="padding:8px 0 16px">Flächenlese Web · Version 1.29</div></div>`;
 }
 
 /* ================= DIALOGE ================= */
@@ -966,8 +966,12 @@ function autofillDialog(r){
   ov.querySelector('.body').style.gap = '8px';
   ov.querySelector('#afP').onclick = async () => {
     const t = ov.querySelector('#afT');
-    try { const x = await navigator.clipboard.readText(); if(x){ t.value = x; t.dispatchEvent(new Event('input')); } else toast && toast('Zwischenablage ist leer'); }
-    catch(e){ t.focus(); try{ toast && toast('Bitte per Lange-Tippen einfügen'); }catch(_){} }
+    try {
+      if(NATIVE && typeof window.FLApp.paste !== 'function'){ t.focus(); toast('Zum Einfügen bitte die App aktualisieren'); return; }
+      const x = NATIVE ? window.FLApp.paste() : await navigator.clipboard.readText();
+      if(x){ t.value = x; t.dispatchEvent(new Event('input')); } else toast('Zwischenablage ist leer');
+    }
+    catch(e){ t.focus(); toast('Bitte per Lange-Tippen einfügen'); }
   };
   ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o[k] = !o[k]; const c = b.querySelector('.chk'); c.classList.toggle('on', o[k]); c.innerHTML = o[k] ? ic('check') : ''; });
 }
