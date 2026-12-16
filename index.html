@@ -1532,5 +1532,8 @@ setTimeout(() => {
     [{label:'Später'},{label:'Jetzt sichern', filled:true, onClick: () => exportCsv()}]);
 }, 1500);
 </script>
+<!-- Zugang mit Freigabe: einmalig anfragen, Freigabe durch den Admin -->
+<script src="zugang-gate.js"></script>
+<script>ZugangGate.start({ site: 'flaechenlese', title: 'Flächenlese', bg: '#0f1512', text: '#dfe4df', accent: '#8bd5b0' });</script>
 </body>
 </html>
